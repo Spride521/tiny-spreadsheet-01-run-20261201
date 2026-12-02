@@ -11,8 +11,8 @@ function P(s){
   if(!x)return['l',eV];
   if('+-'.includes(x[5]))a=['u',x[5],E(7)];
   else if(x[1])a=['l',+x[1]];
-  else if(x[2])a=['l',x[2].slice(1,-1).replaceAll('""','"')];
-  else if(x[3]){const y=x[3].replaceAll('$','').split(':'),b=q(y[0]),c=q(y[1]||y[0]);a=['g',b[0],b[1],c[0],c[1]];NM.push(a)}
+  else if(x[2])a=['l',x[2].slice(1,-1).replace(/""/g,'"')];
+  else if(x[3]){const y=x[3].replace(/\$/g,'').split(':'),b=q(y[0]),c=q(y[1]||y[0]);a=['g',b[0],b[1],c[0],c[1]];NM.push(a)}
   else if(x[4]){const w=x[4].toUpperCase();
    if(op('(')){nx();const z=[];if(!op(')'))do{z.push(E(0))}while(op(',')&&nx());nx();a=['f',w,z]}
    else a=w==='TRUE'||w==='FALSE'?['l',w==='TRUE']:['n',w];}
@@ -25,7 +25,7 @@ function P(s){
   }
   return a;
  };
- const a=E(0);return t?['l',eV]:a;
+ return E(0);
 }
 function wb(text){
  const C=new Map();
@@ -37,8 +37,8 @@ function wb(text){
  const A=[...C.values()].filter(x=>x.f),D=new Map();
  for(const f of A)D.set(f,A.filter(g=>f.n.some(n=>g.c>=n[1]&&g.c<=n[3]&&g.r>=n[2]&&g.r<=n[4])));
  const K=new Set();
- for(const f of A){const S=new Set([f]),cy=x=>D.get(x).some(w=>w===f||!S.has(w)&&(S.add(w),cy(w)));if(cy(f))K.add(f)}
- const E=v=>v?.e!==undefined,J=x=>isFinite(x)?x:eU,N=/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(%?)\s*$/,T=v=>typeof v==='number'?v:v===null?0:E(v)?v:typeof v==='boolean'?+v:(m=N.exec(v))?m[1]/(m[2]?100:1):eV,S=v=>typeof v==='string'?v:v===null?'':E(v)?v:typeof v==='boolean'?v?'TRUE':'FALSE':''+(+v.toPrecision(15)),B=v=>typeof v==='boolean'?v:E(v)?v:v===null?false:typeof v==='number'?!!v:({__proto__:null,TRUE:true,FALSE:false})[v.toUpperCase()]??eV,G=v=>'nsb'.indexOf((typeof v)[0]);
+ for(const f of A){const S=new Set([f]),cy=x=>D.get(x).some(w=>w===f||!S.has(w)&&S.add(w)&&cy(w));if(cy(f))K.add(f)}
+ const E=v=>v?.e!==void 0,J=x=>isFinite(x)?x:eU,n=v=>typeof v==='number',b=v=>typeof v==='boolean',N=/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(%?)\s*$/,T=v=>n(v)?v:v===null?0:E(v)?v:b(v)?+v:(m=N.exec(v))?m[1]/(m[2]?100:1):eV,S=v=>typeof v==='string'?v:v===null?'':E(v)?v:b(v)?v?'TRUE':'FALSE':+v.toPrecision(15)+'',B=v=>b(v)?v:E(v)?v:v===null?false:n(v)?!!v:({__proto__:null,TRUE:true,FALSE:false})[v.toUpperCase()]??eV,G=v=>'nsb'.indexOf((typeof v)[0]);
  const H=(a,b)=>{
   a??=Z[G(b)];
   b??=Z[G(a)];
@@ -54,7 +54,7 @@ function wb(text){
   AVERAGE:a=>{const x=U(a);if(E(x))return x;return x.length?J($(x)/x.length):eD},
   MIN:a=>{const x=U(a);return E(x)?x:x.length?J(Math.min(...x)):0},
   MAX:a=>{const x=U(a);return E(x)?x:x.length?J(Math.max(...x)):0},
-  COUNT:a=>{let n=0;for(const x of a){if(x[0]==='g'){for(const v of W(x))if(typeof v==='number')n++}else{const v=ev(x);n+=v!==null&&!E(T(v))?1:0}}return n},
+  COUNT:a=>{let n=0;for(const x of a){if(x[0]==='g'){for(const v of W(x))if(typeof v==='number')n++}else{const v=ev(x);n+=v!==null&&!E(T(v))}}return n},
   IF:a=>{const c=B(ev(a[0]));if(E(c))return c;return c?ev(a[1]):a.length===3?ev(a[2]):false},
   VLOOKUP:a=>{
    const v=ev(a[0]);if(E(v))return v;if(v===null)return eN;
@@ -72,7 +72,7 @@ function wb(text){
    let r=C2(a[1]);if(E(r))return r;
    let c=1;
    if(a.length===3){c=C2(a[2]);if(E(c))return c}
-   else if(q[1]===q[3]&&q[2]>q[0]){c=r;r=1}
+   else if(q[1]===q[3]&&q[2]>q[0])c=r,r=1;
    if(r<1||c<1)return eV;
    if(r>q[3]-q[1]+1||c>q[2]-q[0]+1)return eR;
    return V(q[0]+c-1,q[1]+r-1);
@@ -105,7 +105,7 @@ function wb(text){
   const t=S(ev(a[0]));if(E(t))return t;
   const n=a.length===2?C2(a[1]):1;if(E(n))return n;
   if(n<0)return eV;
-  return l?t.slice(0,n):n===0?'':t.slice(-n);
+  return l?t.slice(0,n):n?t.slice(-n):'';
  };
  const pt=(a,k)=>{
   let n=T(ev(a[0]));if(E(n))return n;
@@ -121,7 +121,7 @@ function wb(text){
   if(k==='g')return n[1]===n[3]&&n[2]===n[4]?V(n[1],n[2]):eV;
   if(k==='n')return eA;
   if(k==='u'){const v=ev(n[2]);if(n[1]==='+')return v;const x=T(v);return E(x)?x:-x||0}
-  if(k==='f'){const f=FN[n[1]];return Object.hasOwn(FN,n[1])?f(n[2]):eA}
+  if(k==='f')return Object.hasOwn(FN,n[1])?FN[n[1]](n[2]):eA
   return bn(n[1],ev(n[2]),ev(n[3]));
  };
  const bn=(op,a,b)=>{
@@ -133,7 +133,7 @@ function wb(text){
   if(op==='^'){if(x===0)return y===0?eU:y<0?eD:0;const p=x**y;return p!==p?eU:J(p)}
   return J(op==='+'?x+y:op==='-'?x-y:x*y);
  };
- const fm=v=>E(v)?v.e:typeof v==='boolean'?(v?'TRUE':'FALSE'):typeof v==='string'?JSON.stringify(v):''+(v||0);
+ const fm=v=>E(v)?v.e:b(v)?(v?'TRUE':'FALSE'):typeof v==='string'?JSON.stringify(v):''+(v||0);
  return A.map(x=>x.k+'\t'+fm(V(x.c,x.r))+'\n').join('');
 }
 for(const d of fs.readdirSync(I)){const p=O+'/'+d;fs.mkdirSync(p);fs.writeFileSync(p+'/values.txt',wb(fs.readFileSync(I+'/'+d+'/workbook.txt','utf8')))}
